@@ -11,6 +11,11 @@ public interface TradeDAO {
 
     List<Trade> findByItemId(Long itemId) throws SQLException;
 
+    /**
+     * 查询和用户相关的流转记录（作为发起人或物品所有者）。
+     */
+    List<Trade> findByUserId(Long userId) throws SQLException;
+
     int update(Trade trade) throws SQLException;
 
     /**
