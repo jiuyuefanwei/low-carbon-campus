@@ -1,0 +1,17 @@
+campus\item\ItemFilterTest.class
+campus\stats\StatsServiceTest.class
+campus\user\UserServiceTest.class
+campus\common\SessionAndLogTest.class
+campus\item\ItemServiceTest.class
+campus\item\FavoriteDAOTest.class
+campus\item\CategoryDAOTest.class
+campus\stats\CategoryFactorEstimatorTest.class
+campus\item\ItemDAOTest.class
+campus\user\UserDAOTest.class
+campus\transfer\ReviewServiceTest.class
+campus\transfer\TradeServiceTest.class
+campus\common\DatabaseManagerTest.class
+campus\DaoTestBase.class
+campus\ServiceTestBase.class
+campus\EndToEndFlowTest.class
+campus\transfer\TradeAndReviewDAOTest.class
