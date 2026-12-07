@@ -76,6 +76,21 @@ public class SqliteTradeDAO implements TradeDAO {
     }
 
     @Override
+    public List<Trade> findByUserId(Long userId) throws SQLException {
+        String sql = "SELECT * FROM trade WHERE initiator_id = ? OR owner_id = ? ORDER BY id";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            Jdbc.bind(statement, userId, userId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                List<Trade> trades = new ArrayList<>();
+                while (resultSet.next()) {
+                    trades.add(map(resultSet));
+                }
+                return trades;
+            }
+        }
+    }
+
+    @Override
     public int update(Trade trade) throws SQLException {
         String sql = "UPDATE trade SET trade_type = ?, status = ?, message = ?, agreed_price = ?, "
                 + "carbon_reduction = ?, completed_at = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?";
