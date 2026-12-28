@@ -1,0 +1,24 @@
+sequenceDiagram
+    actor User as 当前用户
+    participant UI as 统计界面
+    participant StatsService as StatsService
+    participant StatsDAO as StatsDAO
+    participant File as CSV文件
+
+    User->>UI: 打开流转与减排或全平台统计
+    UI->>StatsService: getUserStats(userId) 或 getTotalTransferCount()
+    StatsService->>StatsDAO: countCompleted / sumCarbonReduction
+    StatsDAO-->>UI: 笔数与减排合计
+    UI->>StatsService: statsByCategory(userId或空)
+    StatsDAO-->>UI: 分类汇总
+
+    User->>UI: 选择导出路径并确认
+    UI->>StatsService: exportTransferToCSV(path, userId或空)
+    alt 路径不可写
+        StatsService-->>UI: 导出 CSV 失败
+        Note over File: 已有数据不变
+    else 路径可写
+        StatsService->>StatsDAO: listCompletedForExport
+        StatsService->>File: 写入 UTF-8 CSV
+        StatsService-->>UI: 导出成功
+    end

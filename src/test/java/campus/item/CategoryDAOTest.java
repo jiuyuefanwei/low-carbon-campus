@@ -57,5 +57,6 @@ class CategoryDAOTest extends DaoTestBase {
         assertFalse(updated.getIsActive());
         assertTrue(categoryDAO.findActive().stream().noneMatch(item -> item.getId().equals(category.getId())));
         assertNull(categoryDAO.findById(-1L));
+        assertEquals(6, categoryDAO.findAll().size());
     }
 }

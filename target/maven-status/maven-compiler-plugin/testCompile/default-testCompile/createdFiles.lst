@@ -1,3 +1,4 @@
+campus\item\CategoryServiceTest.class
 campus\item\ItemFilterTest.class
 campus\stats\StatsServiceTest.class
 campus\user\UserServiceTest.class
@@ -6,6 +7,7 @@ campus\item\ItemServiceTest.class
 campus\item\FavoriteDAOTest.class
 campus\item\CategoryDAOTest.class
 campus\stats\CategoryFactorEstimatorTest.class
+campus\transfer\ConversationServiceTest.class
 campus\item\ItemDAOTest.class
 campus\user\UserDAOTest.class
 campus\transfer\ReviewServiceTest.class

@@ -22,7 +22,7 @@ class DatabaseManagerTest {
     }
 
     @Test
-    void initCreatesSixTablesAndFiveCategories() throws Exception {
+    void initCreatesEightTablesAndFiveCategories() throws Exception {
         Path directory = Files.createTempDirectory("campus-db-");
         Path database = directory.resolve("campus.db");
         Connection connection = DatabaseManager.getInstance().open(database, DatabaseManager.DEFAULT_SCRIPT);
@@ -41,7 +41,9 @@ class DatabaseManagerTest {
         assertTrue(tables.contains("favorite"));
         assertTrue(tables.contains("trade"));
         assertTrue(tables.contains("review"));
-        assertEquals(6, tables.size());
+        assertTrue(tables.contains("conversation"));
+        assertTrue(tables.contains("conversation_message"));
+        assertEquals(8, tables.size());
 
         try (Statement statement = connection.createStatement();
              ResultSet resultSet = statement.executeQuery("SELECT COUNT(*) FROM category")) {

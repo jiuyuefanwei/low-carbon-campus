@@ -52,12 +52,14 @@ class SessionAndLogTest {
         logger.takeDown(8L);
         logger.tradeStatus(2L, "COMPLETED");
         logger.review(2L, 5);
+        logger.admin("禁用用户", "zhang");
 
-        assertEquals(5, logger.entries().size());
+        assertEquals(6, logger.entries().size());
         assertTrue(logger.entries().get(0).contains("登录 zhang"));
         assertTrue(logger.entries().get(1).contains("发布 8 高等数学"));
         assertTrue(logger.entries().get(2).contains("下架 8"));
         assertTrue(logger.entries().get(3).contains("流转 2 COMPLETED"));
         assertTrue(logger.entries().get(4).contains("评价 2 5"));
+        assertTrue(logger.entries().get(5).contains("管理 禁用用户 zhang"));
     }
 }

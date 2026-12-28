@@ -153,4 +153,27 @@ class ItemServiceTest extends ServiceTestBase {
         long itemId = publishItem(sellerId, "教材", 1L, 10.0);
         assertThrows(BusinessException.class, () -> itemService.cancelCollect(buyerId, itemId));
     }
+
+    @Test
+    void 学生不能查看全部物品() {
+        long studentId = registerUser("seller-m");
+        BusinessException e = assertThrows(BusinessException.class,
+                () -> itemService.listAllItems(studentId));
+        assertEquals("只有管理员可以执行该操作", e.getMessage());
+    }
+
+    @Test
+    void 下架进行中的物品会取消对应流转() {
+        long sellerId = registerUser("seller-n");
+        long buyerId = registerUser("buyer-n");
+        long itemId = publishItem(sellerId, "教材", 1L, 10.0);
+        campus.transfer.Trade trade = tradeService.createTransfer(buyerId, itemId, "想要");
+
+        itemService.withdrawItem(sellerId, itemId);
+
+        assertEquals(Item.STATUS_OFFLINE, itemService.listMyItem(sellerId).get(0).getStatus());
+        assertEquals(campus.transfer.Trade.STATUS_CANCELLED,
+                tradeService.listMyTransfer(buyerId).get(0).getStatus());
+        assertEquals(trade.getId(), tradeService.listMyTransfer(buyerId).get(0).getId());
+    }
 }

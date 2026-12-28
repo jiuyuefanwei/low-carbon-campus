@@ -50,6 +50,10 @@ public final class OperationLogger {
         record("评价", tradeId + " " + rating);
     }
 
+    public void admin(String action, String detail) {
+        record("管理", action + " " + safe(detail));
+    }
+
     public synchronized List<String> entries() {
         return Collections.unmodifiableList(new ArrayList<String>(entries));
     }

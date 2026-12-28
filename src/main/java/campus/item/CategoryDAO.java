@@ -11,5 +11,7 @@ public interface CategoryDAO {
 
     List<Category> findActive() throws SQLException;
 
+    List<Category> findAll() throws SQLException;
+
     int update(Category category) throws SQLException;
 }

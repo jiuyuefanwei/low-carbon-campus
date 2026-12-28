@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 用户模块测试点（docs/03-模块与接口.md 第 4 节）。
@@ -101,5 +102,76 @@ class UserServiceTest extends ServiceTestBase {
         assertEquals("小王", user.getDisplayName());
         assertEquals("13800000000", user.getPhone());
         assertEquals("s@campus.edu", user.getEmail());
+    }
+
+    @Test
+    void 修改密码后旧密码失效新密码可登录() {
+        User user = userService.register("student-pw", "secret123", "secret123");
+        userService.changePassword(user.getId(), "secret123", "newpass6", "newpass6");
+
+        BusinessException old = assertThrows(BusinessException.class,
+                () -> userService.login("student-pw", "secret123"));
+        assertEquals("密码不正确", old.getMessage());
+        assertEquals(user.getId(), userService.login("student-pw", "newpass6").getId());
+    }
+
+    @Test
+    void 修改密码校验当前密码与两次输入() {
+        User user = userService.register("student-pw2", "secret123", "secret123");
+
+        BusinessException wrong = assertThrows(BusinessException.class,
+                () -> userService.changePassword(user.getId(), "wrong", "newpass6", "newpass6"));
+        assertEquals("当前密码不正确", wrong.getMessage());
+
+        BusinessException mismatch = assertThrows(BusinessException.class,
+                () -> userService.changePassword(user.getId(), "secret123", "newpass6", "newpass7"));
+        assertEquals("两次输入的新密码不一致", mismatch.getMessage());
+
+        BusinessException shortPassword = assertThrows(BusinessException.class,
+                () -> userService.changePassword(user.getId(), "secret123", "123", "123"));
+        assertEquals("新密码至少 6 位", shortPassword.getMessage());
+
+        BusinessException same = assertThrows(BusinessException.class,
+                () -> userService.changePassword(user.getId(), "secret123", "secret123", "secret123"));
+        assertEquals("新密码不能与当前密码相同", same.getMessage());
+    }
+
+    @Test
+    void 学生不能查看全部用户() {
+        long studentId = registerUser("student-k");
+        BusinessException e = assertThrows(BusinessException.class,
+                () -> userService.listUsers(studentId));
+        assertEquals("只有管理员可以执行该操作", e.getMessage());
+    }
+
+    @Test
+    void 管理员可以禁用和恢复用户() throws Exception {
+        long adminId = registerAdmin("admin-l");
+        User student = userService.register("to-disable", "secret123", "secret123");
+
+        userService.disableUser(adminId, student.getId());
+        assertEquals(User.STATUS_DISABLED, userService.getUserById(student.getId()).getStatus());
+        BusinessException login = assertThrows(BusinessException.class,
+                () -> userService.login("to-disable", "secret123"));
+        assertEquals("账号已被禁用，请联系管理员", login.getMessage());
+
+        userService.enableUser(adminId, student.getId());
+        assertEquals(User.STATUS_ACTIVE, userService.getUserById(student.getId()).getStatus());
+        assertEquals(student.getId(), userService.login("to-disable", "secret123").getId());
+    }
+
+    @Test
+    void 管理员不能禁用自己() throws Exception {
+        long adminId = registerAdmin("admin-m");
+        BusinessException e = assertThrows(BusinessException.class,
+                () -> userService.disableUser(adminId, adminId));
+        assertEquals("不能禁用当前登录的管理员", e.getMessage());
+    }
+
+    @Test
+    void 管理员可以列出全部用户() throws Exception {
+        long adminId = registerAdmin("admin-n");
+        registerUser("student-n");
+        assertTrue(userService.listUsers(adminId).size() >= 2);
     }
 }

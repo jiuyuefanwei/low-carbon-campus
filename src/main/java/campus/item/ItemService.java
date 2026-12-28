@@ -1,6 +1,12 @@
 package campus.item;
 
 import campus.common.BusinessException;
+import campus.common.OperationLogger;
+import campus.common.Transactions;
+import campus.transfer.SqliteTradeDAO;
+import campus.transfer.Trade;
+import campus.transfer.TradeDAO;
+import campus.user.Admins;
 import campus.user.SqliteUserDAO;
 import campus.user.User;
 import campus.user.UserDAO;
@@ -23,16 +29,20 @@ public class ItemService {
     private static final List<String> TRADE_TYPES = Arrays.asList(
             Item.TRADE_SALE, Item.TRADE_EXCHANGE, Item.TRADE_FREE);
 
+    private final Connection connection;
     private final ItemDAO itemDAO;
     private final CategoryDAO categoryDAO;
     private final FavoriteDAO favoriteDAO;
     private final UserDAO userDAO;
+    private final TradeDAO tradeDAO;
 
     public ItemService(Connection connection) {
+        this.connection = connection;
         this.itemDAO = new SqliteItemDAO(connection);
         this.categoryDAO = new SqliteCategoryDAO(connection);
         this.favoriteDAO = new SqliteFavoriteDAO(connection);
         this.userDAO = new SqliteUserDAO(connection);
+        this.tradeDAO = new SqliteTradeDAO(connection);
     }
 
     /**
@@ -111,11 +121,36 @@ public class ItemService {
             if (Item.STATUS_OFFLINE.equals(item.getStatus())) {
                 throw new BusinessException("物品已经下架了");
             }
-            item.setStatus(Item.STATUS_OFFLINE);
-            item.setTakenDownAt(LocalDateTime.now().format(TIME_FORMAT));
-            itemDAO.update(item);
+            Transactions.run(connection, () -> {
+                item.setStatus(Item.STATUS_OFFLINE);
+                item.setTakenDownAt(LocalDateTime.now().format(TIME_FORMAT));
+                itemDAO.update(item);
+                for (Trade trade : tradeDAO.findByItemId(itemId)) {
+                    if (Trade.STATUS_PENDING.equals(trade.getStatus())
+                            || Trade.STATUS_ACCEPTED.equals(trade.getStatus())) {
+                        trade.setStatus(Trade.STATUS_CANCELLED);
+                        tradeDAO.update(trade);
+                    }
+                }
+                return null;
+            });
+            if (isAdmin) {
+                OperationLogger.getInstance().admin("违规下架", item.getName());
+            }
         } catch (SQLException e) {
             throw new BusinessException("下架失败，请稍后重试", e);
+        }
+    }
+
+    /**
+     * 管理员查看全部物品，用于违规下架。不默认过滤状态。
+     */
+    public List<Item> listAllItems(long adminId) {
+        try {
+            Admins.require(userDAO, adminId);
+            return itemDAO.findByCondition(new ItemQuery());
+        } catch (SQLException e) {
+            throw new BusinessException("查询物品失败", e);
         }
     }
 
@@ -182,6 +217,42 @@ public class ItemService {
             return itemDAO.findByCondition(query);
         } catch (SQLException e) {
             throw new BusinessException("查询我的发布失败", e);
+        }
+    }
+
+    public List<Category> listActiveCategories() {
+        try {
+            return categoryDAO.findActive();
+        } catch (SQLException e) {
+            throw new BusinessException("查询分类失败", e);
+        }
+    }
+
+    public Item getItem(long itemId) {
+        try {
+            Item item = itemDAO.findById(itemId);
+            if (item == null) {
+                throw new BusinessException("物品不存在");
+            }
+            return item;
+        } catch (SQLException e) {
+            throw new BusinessException("查询物品失败", e);
+        }
+    }
+
+    public Category getCategory(long categoryId) {
+        try {
+            return categoryDAO.findById(categoryId);
+        } catch (SQLException e) {
+            throw new BusinessException("查询分类失败", e);
+        }
+    }
+
+    public boolean isCollected(long userId, long itemId) {
+        try {
+            return favoriteDAO.findByUserAndItem(userId, itemId) != null;
+        } catch (SQLException e) {
+            throw new BusinessException("查询收藏失败", e);
         }
     }
 

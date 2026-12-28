@@ -1,0 +1,857 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>青叶 · 界面原型 v2</title>
+<style>
+:root {
+  --ink: #0a3d32;
+  --muted: #5c7a6e;
+  --line: #dcecb5;
+  --paper: #ffffff;
+  --canvas: #fbfff2;
+  --tint: #dcecb5;
+  --mid: #81c570;
+  --accent: #46b065;
+  --primary: #008e6b;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 16px;
+  background: #e7f0e8;
+  color: var(--ink);
+  font: 14px/1.5 "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", sans-serif;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.vis-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); border: 0;
+}
+.qy-pages { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.qy-page {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 999px;
+  padding: 4px 12px;
+  height: 32px;
+  cursor: pointer;
+}
+.qy-page.is-on { background: var(--primary); color: #fff; border-color: var(--primary); }
+.qy-stage {
+  position: relative;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  min-height: 640px;
+}
+.qy-login {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  pointer-events: auto;
+  overflow: auto;
+}
+.qy-login[hidden] { display: none; }
+.qy-stage:has(.qy-login:not([hidden])) .qy-screen { pointer-events: none; }
+.qy-login-card {
+  width: 400px;
+  max-width: 100%;
+  background: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 32px 40px 24px;
+  box-shadow:
+    0 0 1px 0 rgba(0, 0, 0, 0.3),
+    0 4px 14px 0 rgba(0, 0, 0, 0.1),
+    0 6px 16px 0 rgba(0, 0, 0, 0.08),
+    0 3px 6px -4px rgba(0, 0, 0, 0.12),
+    0 9px 28px 8px rgba(0, 0, 0, 0.05);
+}
+.qy-login-head { text-align: center; margin-bottom: 28px; }
+.qy-login-head h1 {
+  margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2;
+  color: var(--primary); letter-spacing: 0.08em;
+}
+.qy-login-head p { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.qy-mark, .qy-logo-lg, .qy-avatar {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: 16px;
+}
+.qy-logo-lg { width: 56px; height: 56px; margin: 0 auto 12px; font-size: 22px; border-radius: 12px; }
+.qy-hint { color: var(--muted); margin: 0 0 16px; font-size: 12px; text-align: center; }
+.qy-switch { margin: 16px 0 0; text-align: center; font-size: 14px; color: var(--muted); }
+.qy-switch button {
+  background: none; border: 0; padding: 0; height: auto;
+  color: var(--primary); cursor: pointer; font-weight: 500;
+}
+.qy-demo { margin: 12px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
+.qy-pw { display: flex; align-items: stretch; }
+.qy-pw input { border-radius: 8px 0 0 8px; flex: 1; min-width: 0; width: auto; }
+.qy-pw button {
+  height: 40px; padding: 0 12px; flex: none;
+  border: 1px solid var(--line); border-left: 0;
+  border-radius: 0 8px 8px 0; background: var(--paper);
+  color: var(--primary); cursor: pointer;
+}
+.qy-login-card .qy-field { margin-bottom: 24px; }
+.qy-login-card .qy-field input { height: 40px; border-radius: 8px; }
+.qy-login-card .qy-btn { height: 40px; border-radius: 8px; }
+.qy-seg {
+  display: grid; grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--line); margin-bottom: 16px;
+}
+.qy-seg button {
+  background: none; border: 0; padding: 8px; height: 36px; cursor: pointer; color: var(--muted);
+}
+.qy-seg button.is-on {
+  color: var(--primary); font-weight: 500;
+  box-shadow: inset 0 -2px 0 var(--primary);
+}
+.qy-field { display: grid; gap: 6px; margin-bottom: 12px; font-size: 14px; }
+.qy-field input, .qy-field select, .qy-field textarea, .qy-search input, .qy-price-row input {
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+  background: var(--paper); width: 100%; height: 36px;
+}
+.qy-field textarea { height: auto; min-height: 96px; resize: vertical; }
+.qy-btn {
+  border: 1px solid var(--line); background: var(--paper); border-radius: 8px;
+  padding: 0 14px; height: 36px; cursor: pointer;
+}
+.qy-btn-fill { background: var(--primary); border-color: var(--primary); color: #fff; }
+.qy-btn-block { width: 100%; }
+.qy-top {
+  height: 64px; background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.qy-top-inner {
+  width: min(1120px, 100%);
+  height: 64px; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; gap: 16px;
+}
+.qy-brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; flex: none; letter-spacing: 0.06em; }
+.qy-word { color: var(--primary); }
+.qy-top nav { display: flex; align-items: center; gap: 4px; }
+.qy-top nav button {
+  background: none; border: 0; height: 64px; padding: 0 12px; cursor: pointer;
+  color: var(--ink); border-bottom: 2px solid transparent;
+}
+.qy-top nav button.is-on { color: var(--primary); font-weight: 500; border-bottom-color: var(--primary); }
+.qy-search {
+  display: flex; align-items: center; margin-left: auto;
+  width: 320px; height: 36px; background: var(--canvas);
+  border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+}
+.qy-search input { border: 0; height: 36px; background: transparent; padding: 0 10px; }
+.qy-search button {
+  height: 36px; padding: 0 14px; border: 0;
+  background: var(--accent); color: #fff; cursor: pointer;
+}
+.qy-user { display: flex; align-items: center; gap: 8px; flex: none; font-size: 14px; }
+.qy-user button { background: none; border: 0; cursor: pointer; color: var(--primary); height: 36px; }
+.qy-wrap { width: min(1120px, 100%); margin: 0 auto; padding: 24px; }
+.qy-hero {
+  background: var(--primary); color: #fff; border-radius: 12px; padding: 20px 24px;
+  margin-bottom: 24px;
+}
+.qy-hero h2 { font-size: 18px; font-weight: 600; line-height: 1.3; margin: 0 0 6px; }
+.qy-hero p { margin: 0 0 16px; color: #fbfff2; opacity: 0.9; }
+.qy-hero .qy-btn { background: #fff; color: var(--primary); border-color: #fff; }
+.qy-cats {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px; background: var(--paper); padding: 16px; border-radius: 12px; margin-bottom: 24px;
+}
+.qy-cats button {
+  background: none; border: 0; cursor: pointer; display: grid; gap: 8px; justify-items: center; height: auto; padding: 8px;
+}
+.qy-ico {
+  width: 40px; height: 40px; border-radius: 8px; background: var(--tint);
+  display: grid; place-items: center; font-size: 12px; color: var(--primary); font-weight: 500;
+}
+.qy-block-head { display: flex; justify-content: space-between; align-items: center; margin: 0 0 12px; }
+.qy-block-head h3 { font-size: 16px; font-weight: 600; margin: 0; }
+.qy-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.qy-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.qy-card {
+  background: var(--paper); border: 0; border-radius: 12px; overflow: hidden;
+  text-align: left; cursor: pointer; padding: 0 0 12px;
+}
+.qy-thumb { height: 120px; background: var(--primary); }
+.qy-thumb.sm { width: 72px; height: 72px; border-radius: 8px; flex: none; }
+.qy-thumb.m2 { background: var(--accent); }
+.qy-thumb.m3 { background: var(--mid); }
+.qy-detail-pic { min-height: 260px; border-radius: 12px; background: var(--accent); }
+.qy-price { color: var(--primary); font-weight: 600; font-size: 16px; margin: 10px 12px 0; }
+.qy-price.lg { font-size: 20px; margin: 8px 0; }
+.qy-title { margin: 4px 12px 0; font-size: 14px; }
+.qy-meta { color: var(--muted); margin: 4px 12px 0; font-size: 12px; line-height: 1.4; }
+.qy-split { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; }
+.qy-filter { background: var(--paper); border-radius: 12px; padding: 16px; }
+.qy-filter h3 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+.qy-filter button { display: block; width: 100%; text-align: left; background: none; border: 0; height: 36px; padding: 0 10px; border-radius: 8px; cursor: pointer; }
+.qy-filter button.is-on { background: var(--tint); color: var(--primary); font-weight: 500; }
+.qy-price-row { display: flex; gap: 8px; align-items: center; margin: 8px 0 12px; }
+.qy-crumb { color: var(--muted); font-size: 12px; margin: 0 0 16px; }
+.qy-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; }
+.qy-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; font-size: 14px; }
+.qy-dl dt { color: var(--muted); font-size: 12px; }
+.qy-dl dd { margin: 0; }
+.qy-actions { display: flex; gap: 12px; margin-top: 24px; }
+.qy-narrow { width: min(640px, 100%); }
+.qy-publish {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+.qy-publish-form {
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05), 0 1px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px 0 rgba(0, 0, 0, 0.03);
+}
+.qy-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+  margin-bottom: 16px;
+}
+.qy-form-grid .qy-field { margin-bottom: 0; }
+.qy-pic-row { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
+.qy-pic-card {
+  width: 104px; height: 104px; flex: none;
+  border: 1px dashed var(--line); border-radius: 8px;
+  background: #fafafa; color: var(--muted);
+  display: grid; place-items: center; font-size: 28px; line-height: 1;
+}
+.qy-pic-row .qy-field { flex: 1; margin-bottom: 0; }
+.qy-ways { border: 0; padding: 0; margin: 0; min-width: 0; }
+.qy-ways legend { font-size: 14px; padding: 0; }
+.qy-ways-opts { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; min-height: 40px; }
+.qy-ways label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.qy-form-foot {
+  display: flex; justify-content: flex-end; gap: 8px;
+  margin-top: 24px; padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.qy-publish-preview {
+  border-radius: 8px;
+  padding: 16px;
+  position: sticky; top: 24px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05), 0 1px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px 0 rgba(0, 0, 0, 0.03);
+}
+.qy-publish-preview h3 { font-size: 14px; font-weight: 600; margin: 0 0 12px; color: var(--muted); }
+.qy-publish-preview .qy-card { cursor: default; width: 100%; }
+.qy-panel { background: var(--paper); border-radius: 12px; padding: 20px; }
+.qy-panel h2, .qy-admin-body h2 { font-size: 20px; font-weight: 600; line-height: 1.3; margin: 0 0 16px; }
+.qy-me { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; }
+.qy-me-side { background: var(--paper); border-radius: 12px; padding: 20px; text-align: center; }
+.qy-avatar { margin: 0 auto 8px; background: var(--accent); color: #fff; }
+.qy-me-nav { display: grid; gap: 4px; margin-top: 16px; text-align: left; }
+.qy-me-nav button {
+  background: none; border: 0; height: 36px; padding: 0 10px; border-radius: 8px;
+  cursor: pointer; text-align: left;
+}
+.qy-me-nav button.is-on { background: var(--tint); color: var(--primary); font-weight: 500; }
+.qy-row-item {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px; align-items: center; min-height: 72px;
+  padding: 12px 0; border-bottom: 1px solid var(--line);
+}
+.qy-row-act { display: flex; gap: 8px; }
+.qy-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.qy-metric {
+  background: var(--paper); border-radius: 12px; padding: 16px 16px 16px 20px;
+  border-left: 3px solid var(--primary);
+}
+.qy-metric p { margin: 0; font-size: 12px; color: var(--muted); }
+.qy-metric strong { font-size: 20px; font-weight: 600; }
+.qy-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.qy-table th { font-size: 12px; color: var(--muted); font-weight: 400; text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+.qy-table td { text-align: left; padding: 12px 8px; height: 44px; border-bottom: 1px solid var(--line); }
+.qy-admin { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 560px; background: var(--canvas); }
+.qy-aside {
+  background: var(--ink); color: #fbfff2;
+  padding: 20px 12px; display: grid; align-content: start; gap: 4px;
+}
+.qy-aside-brand {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 20px; font-weight: 700; letter-spacing: 0.06em;
+  padding: 0 8px 16px;
+}
+.qy-aside-brand .qy-word { color: #fbfff2; }
+.qy-aside-brand small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--tint); }
+.qy-aside button {
+  background: none; border: 0; color: inherit; text-align: left;
+  height: 36px; padding: 0 10px; border-radius: 8px; cursor: pointer;
+}
+.qy-aside button.is-on { background: var(--primary); color: #fff; font-weight: 500; }
+.qy-aside-out { margin-top: 16px; color: var(--tint); }
+.qy-admin-bar {
+  height: 56px; display: flex; align-items: center; padding: 0 24px;
+  border-bottom: 1px solid var(--line); background: var(--paper); font-size: 14px;
+}
+.qy-admin-body { padding: 24px; }
+.qy-link { background: none; border: 0; cursor: pointer; color: var(--primary); height: 36px; }
+@media (max-width: 900px) {
+  .qy-search { width: 200px; }
+  .qy-grid, .qy-grid-3, .qy-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .qy-publish { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .qy-split, .qy-detail, .qy-me, .qy-admin, .qy-metrics { grid-template-columns: 1fr; }
+  .qy-top { height: auto; }
+  .qy-top-inner { height: auto; flex-wrap: wrap; padding: 8px 16px; }
+  .qy-top nav button { height: 36px; }
+  .qy-search { width: 100%; margin-left: 0; }
+  .qy-row-item { grid-template-columns: auto minmax(0, 1fr); }
+  .qy-row-act { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .qy-form-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<section id="qingye-proto" aria-label="青叶校园闲置流转界面稿">
+  <p class="vis-sr-only">配色沿用第一版色卡：主色 #008E6B，辅色 #46B065 #81C570，浅底 #DCECB5 #FBFFF2。</p>
+  <div class="qy-pages" role="tablist" aria-label="页面">
+    <button type="button" class="qy-page is-on" data-go="login">登录</button>
+    <button type="button" class="qy-page" data-go="home">闲置</button>
+    <button type="button" class="qy-page" data-go="browse">分类</button>
+    <button type="button" class="qy-page" data-go="detail">详情</button>
+    <button type="button" class="qy-page" data-go="publish">发布</button>
+    <button type="button" class="qy-page" data-go="mine">我的</button>
+    <button type="button" class="qy-page" data-go="trade">流转</button>
+    <button type="button" class="qy-page" data-go="stats">统计</button>
+    <button type="button" class="qy-page" data-go="admin">管理</button>
+  </div>
+
+  <div class="qy-stage">
+    <div class="qy-login" role="dialog" aria-modal="true" aria-labelledby="qy-login-title">
+      <div class="qy-login-card">
+        <div class="qy-login-head">
+          <div class="qy-logo-lg" aria-hidden="true">青</div>
+          <h1 id="qy-login-title">青叶</h1>
+          <p>校园闲置流转</p>
+        </div>
+        <div data-auth-pane="in">
+          <label class="qy-field">账号<input type="text" value="xiaowang" autocomplete="username"></label>
+          <label class="qy-field">密码
+            <span class="qy-pw">
+              <input id="qy-pw-in" type="password" value="123456" autocomplete="current-password">
+              <button type="button" data-toggle-pw="qy-pw-in">显示</button>
+            </span>
+          </label>
+          <button type="button" class="qy-btn qy-btn-fill qy-btn-block" data-go="home">登录</button>
+          <p class="qy-switch">没有账号？<button type="button" data-auth="up">注册</button></p>
+          <p class="qy-demo">演示　xiaowang / 123456　·　admin / admin123</p>
+        </div>
+        <div data-auth-pane="up" hidden>
+          <label class="qy-field">账号<input type="text" autocomplete="username"></label>
+          <label class="qy-field">密码
+            <span class="qy-pw">
+              <input id="qy-pw-up" type="password" autocomplete="new-password">
+              <button type="button" data-toggle-pw="qy-pw-up">显示</button>
+            </span>
+          </label>
+          <label class="qy-field">确认密码<input type="password" autocomplete="new-password"></label>
+          <label class="qy-field">昵称（可空）<input type="text" autocomplete="nickname"></label>
+          <button type="button" class="qy-btn qy-btn-fill qy-btn-block">注册</button>
+          <p class="qy-switch">已有账号？<button type="button" data-auth="in">登录</button></p>
+        </div>
+      </div>
+    </div>
+
+    <section class="qy-screen is-on" data-screen="home">
+      <header class="qy-top">
+        <div class="qy-top-inner">
+          <div class="qy-brand"><span class="qy-mark" aria-hidden="true">青</span><span class="qy-word">青叶</span></div>
+          <nav>
+            <button type="button" class="is-on" data-go="home">闲置</button>
+            <button type="button" data-go="browse">分类</button>
+            <button type="button" class="qy-btn qy-btn-fill" data-go="publish">发布</button>
+            <button type="button" data-go="mine">我的</button>
+          </nav>
+          <div class="qy-search">
+            <input type="search" placeholder="搜索名称、描述或标签" aria-label="搜索">
+            <button type="button" data-go="browse">搜索</button>
+          </div>
+          <div class="qy-user">小王　信用 100<button type="button" data-go="login">退出</button></div>
+        </div>
+      </header>
+      <div class="qy-wrap">
+        <div class="qy-hero">
+          <h2>把闲置留在校园里循环</h2>
+          <p>书籍教材、电子产品、生活用品、体育用品</p>
+          <button type="button" class="qy-btn" data-go="browse">去浏览</button>
+        </div>
+        <div class="qy-cats">
+          <button type="button" data-go="browse"><span class="qy-ico">书</span>书籍教材</button>
+          <button type="button" data-go="browse"><span class="qy-ico">电</span>电子产品</button>
+          <button type="button" data-go="browse"><span class="qy-ico">生</span>生活用品</button>
+          <button type="button" data-go="browse"><span class="qy-ico">体</span>体育用品</button>
+          <button type="button" data-go="browse"><span class="qy-ico">其</span>其他</button>
+        </div>
+        <div class="qy-block-head">
+          <h3>最近发布</h3>
+          <button type="button" class="qy-link" data-go="browse">查看更多</button>
+        </div>
+        <div class="qy-grid">
+          <button type="button" class="qy-card" data-go="detail">
+            <div class="qy-thumb"></div>
+            <p class="qy-price">¥12</p>
+            <p class="qy-title">高等数学（同济第七版）</p>
+            <p class="qy-meta">小王 · 书籍教材 · 在架</p>
+          </button>
+          <button type="button" class="qy-card" data-go="detail">
+            <div class="qy-thumb m2"></div>
+            <p class="qy-price">¥25</p>
+            <p class="qy-title">宿舍护眼台灯</p>
+            <p class="qy-meta">小王 · 生活用品 · 在架</p>
+          </button>
+          <button type="button" class="qy-card" data-go="detail">
+            <div class="qy-thumb m3"></div>
+            <p class="qy-price">¥180</p>
+            <p class="qy-title">二手自行车</p>
+            <p class="qy-meta">小林 · 体育用品 · 在架</p>
+          </button>
+          <button type="button" class="qy-card" data-go="detail">
+            <div class="qy-thumb"></div>
+            <p class="qy-price">¥40</p>
+            <p class="qy-title">羽毛球拍一副</p>
+            <p class="qy-meta">小林 · 体育用品 · 在架</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="qy-screen" data-screen="browse" hidden>
+      <header class="qy-top">
+        <div class="qy-top-inner">
+          <div class="qy-brand"><span class="qy-mark" aria-hidden="true">青</span><span class="qy-word">青叶</span></div>
+          <nav>
+            <button type="button" data-go="home">闲置</button>
+            <button type="button" class="is-on" data-go="browse">分类</button>
+            <button type="button" class="qy-btn qy-btn-fill" data-go="publish">发布</button>
+            <button type="button" data-go="mine">我的</button>
+          </nav>
+          <div class="qy-search">
+            <input type="search" value="教材" aria-label="搜索">
+            <button type="button">搜索</button>
+          </div>
+          <div class="qy-user">小王　信用 100</div>
+        </div>
+      </header>
+      <div class="qy-wrap qy-split">
+        <aside class="qy-filter">
+          <h3>分类</h3>
+          <button type="button" class="is-on">全部</button>
+          <button type="button">书籍教材</button>
+          <button type="button">电子产品</button>
+          <button type="button">生活用品</button>
+          <button type="button">体育用品</button>
+          <button type="button">其他</button>
+          <h3>价格</h3>
+          <div class="qy-price-row">
+            <input type="text" inputmode="decimal" placeholder="最低" aria-label="最低价">
+            <span>—</span>
+            <input type="text" inputmode="decimal" placeholder="最高" aria-label="最高价">
+          </div>
+          <button type="button" class="qy-btn qy-btn-fill qy-btn-block">确定</button>
+        </aside>
+        <div>
+          <div class="qy-block-head">
+            <h3>共 2 件在架物品</h3>
+            <span class="qy-meta" style="margin:0">最新</span>
+          </div>
+          <div class="qy-grid qy-grid-3">
+            <button type="button" class="qy-card" data-go="detail">
+              <div class="qy-thumb"></div>
+              <p class="qy-price">¥12</p>
+              <p class="qy-title">高等数学（同济第七版）</p>
+              <p class="qy-meta">小王 · 书籍教材 · 在架</p>
+            </button>
+            <button type="button" class="qy-card" data-go="detail">
+              <div class="qy-thumb m2"></div>
+              <p class="qy-price">¥8</p>
+              <p class="qy-title">英语四级词汇书</p>
+              <p class="qy-meta">小林 · 书籍教材 · 在架</p>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="qy-screen" data-screen="detail" hidden>
+      <header class="qy-top">
+        <div class="qy-top-inner">
+          <div class="qy-brand"><span class="qy-mark" aria-hidden="true">青</span><span class="qy-word">青叶</span></div>
+          <nav>
+            <button type="button" data-go="home">闲置</button>
+            <button type="button" class="is-on" data-go="browse">分类</button>
+            <button type="button" class="qy-btn qy-btn-fill" data-go="publish">发布</button>
+            <button type="button" data-go="mine">我的</button>
+          </nav>
+          <div class="qy-search">
+            <input type="search" placeholder="搜索名称、描述或标签" aria-label="搜索">
+            <button type="button" data-go="browse">搜索</button>
+          </div>
+          <div class="qy-user">小王　信用 100</div>
+        </div>
+      </header>
+      <div class="qy-wrap">
+        <p class="qy-crumb">闲置 / 书籍教材</p>
+        <div class="qy-detail">
+          <div class="qy-detail-pic"></div>
+          <div>
+            <h2 style="font-size:20px;font-weight:600;margin:0 0 8px">高等数学（同济第七版）</h2>
+            <p class="qy-price lg">¥12</p>
+            <dl class="qy-dl">
+              <div><dt>分类</dt><dd>书籍教材</dd></div>
+              <div><dt>方式</dt><dd>出售</dd></div>
+              <div><dt>状态</dt><dd>在架</dd></div>
+              <div><dt>发布人</dt><dd>小林</dd></div>
+            </dl>
+            <h3 style="font-size:16px;font-weight:600;margin:16px 0 8px">描述</h3>
+            <p style="margin:0">封面有使用痕迹，内页无笔记，可当面交易。</p>
+            <div class="qy-actions">
+              <button type="button" class="qy-btn">收藏</button>
+              <button type="button" class="qy-btn qy-btn-fill">发起意向</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="qy-screen" data-screen="publish" hidden>
+      <header class="qy-top">
+        <div class="qy-top-inner">
+          <div class="qy-brand"><span class="qy-mark" aria-hidden="true">青</span><span class="qy-word">青叶</span></div>
+          <nav>
+            <button type="button" data-go="home">闲置</button>
+            <button type="button" data-go="browse">分类</button>
+            <button type="button" class="qy-btn qy-btn-fill" data-go="publish">发布</button>
+            <button type="button" data-go="mine">我的</button>
+          </nav>
+          <div class="qy-user">小王　信用 100</div>
+        </div>
+      </header>
+      <div class="qy-wrap qy-publish">
+        <div class="qy-panel qy-publish-form">
+          <h2>发布物品</h2>
+          <div class="qy-pic-row">
+            <div class="qy-pic-card" aria-hidden="true">+</div>
+            <label class="qy-field">图片路径（可选）<input type="text" placeholder="本地路径"></label>
+          </div>
+          <div class="qy-form-grid">
+            <label class="qy-field">名称<input type="text" placeholder="高等数学（同济第七版）"></label>
+            <label class="qy-field">分类
+              <select>
+                <option>书籍教材</option>
+                <option>电子产品</option>
+                <option>生活用品</option>
+                <option>体育用品</option>
+                <option>其他</option>
+              </select>
+            </label>
+            <label class="qy-field">期望价格（可不填）<input type="text" inputmode="decimal" placeholder="0"></label>
+            <label class="qy-field">标签<input type="text" placeholder="教材"></label>
+          </div>
+          <fieldset class="qy-field qy-ways">
+            <legend>流转方式</legend>
+            <div class="qy-ways-opts">
+              <label><input type="radio" name="tt" checked> 出售</label>
+              <label><input type="radio" name="tt"> 交换</label>
+              <label><input type="radio" name="tt"> 赠送</label>
+            </div>
+          </fieldset>
+          <label class="qy-field">描述<textarea rows="3" placeholder="当面交易说明"></textarea></label>
+          <div class="qy-form-foot">
+            <button type="button" class="qy-btn" data-go="home">取消</button>
+            <button type="button" class="qy-btn qy-btn-fill" data-go="mine">发布</button>
+          </div>
+        </div>
+        <aside class="qy-panel qy-publish-preview">
+          <h3>预览</h3>
+          <div class="qy-card">
+            <div class="qy-thumb"></div>
+            <p class="qy-price">¥12</p>
+            <p class="qy-title">高等数学（同济第七版）</p>
+            <p class="qy-meta">小王 · 书籍教材 · 在架</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="qy-screen" data-screen="mine" hidden>
+      <header class="qy-top">
+        <div class="qy-top-inner">
+          <div class="qy-brand"><span class="qy-mark" aria-hidden="true">青</span><span class="qy-word">青叶</span></div>
+          <nav>
+            <button type="button" data-go="home">闲置</button>
+            <button type="button" data-go="browse">分类</button>
+            <button type="button" class="qy-btn qy-btn-fill" data-go="publish">发布</button>
+            <button type="button" class="is-on" data-go="mine">我的</button>
+          </nav>
+          <div class="qy-user">小王　信用 100</div>
+        </div>
+      </header>
+      <div class="qy-wrap qy-me">
+        <aside class="qy-me-side">
+          <div class="qy-avatar">王</div>
+          <p style="margin:0;font-weight:600">小王</p>
+          <p class="qy-hint">信用 100</p>
+          <button type="button" class="qy-btn qy-btn-fill qy-btn-block" data-go="publish">发布物品</button>
+          <nav class="qy-me-nav">
+            <button type="button" class="is-on">我发布的</button>
+            <button type="button" data-go="trade">流转</button>
+            <button type="button">收藏</button>
+            <button type="button" data-go="stats">统计</button>
+          </nav>
+        </aside>
+        <div class="qy-panel">
+          <div class="qy-block-head">
+            <h2 style="margin:0">我的发布</h2>
+            <button type="button" class="qy-btn qy-btn-fill" data-go="publish">发布物品</button>
+          </div>
+          <div class="qy-row-item">
+            <div class="qy-thumb sm m2"></div>
+            <div>
+              <p class="qy-title" style="margin:0">宿舍护眼台灯</p>
+              <p class="qy-price" style="margin:4px 0 0">¥25</p>
+              <p class="qy-meta" style="margin:4px 0 0">在架 · 生活用品</p>
+            </div>
+            <div class="qy-row-act">
+              <button type="button" class="qy-btn" data-go="publish">修改</button>
+              <button type="button" class="qy-btn">下架</button>
+            </div>
+          </div>
+          <div class="qy-row-item">
+            <div class="qy-thumb sm"></div>
+            <div>
+              <p class="qy-title" style="margin:0">高等数学（同济第七版）</p>
+              <p class="qy-price" style="margin:4px 0 0">¥12</p>
+              <p class="qy-meta" style="margin:4px 0 0">在架 · 书籍教材</p>
+            </div>
+            <div class="qy-row-act">
+              <button type="button" class="qy-btn" data-go="publish">修改</button>
+              <button type="button" class="qy-btn">下架</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="qy-screen" data-screen="trade" hidden>
+      <header class="qy-top">
+        <div class="qy-top-inner">
+          <div class="qy-brand"><span class="qy-mark" aria-hidden="true">青</span><span class="qy-word">青叶</span></div>
+          <nav>
+            <button type="button" data-go="home">闲置</button>
+            <button type="button" data-go="browse">分类</button>
+            <button type="button" class="qy-btn qy-btn-fill" data-go="publish">发布</button>
+            <button type="button" class="is-on" data-go="mine">我的</button>
+          </nav>
+          <div class="qy-user">小王　信用 100</div>
+        </div>
+      </header>
+      <div class="qy-wrap qy-me">
+        <aside class="qy-me-side">
+          <div class="qy-avatar">王</div>
+          <p style="margin:0;font-weight:600">小王</p>
+          <p class="qy-hint">信用 100</p>
+          <nav class="qy-me-nav">
+            <button type="button" data-go="mine">我发布的</button>
+            <button type="button" class="is-on">流转</button>
+            <button type="button" data-go="mine">收藏</button>
+            <button type="button" data-go="stats">统计</button>
+          </nav>
+        </aside>
+        <div class="qy-panel">
+          <h2>流转</h2>
+          <div class="qy-seg">
+            <button type="button" class="is-on">进行中</button>
+            <button type="button">已完成</button>
+          </div>
+          <div class="qy-row-item">
+            <div class="qy-thumb sm m3"></div>
+            <div>
+              <p class="qy-title" style="margin:0">二手自行车</p>
+              <p class="qy-meta" style="margin:4px 0 0">对方 小林 · 出售 · 待处理</p>
+            </div>
+            <div class="qy-row-act">
+              <button type="button" class="qy-btn qy-btn-fill">接受</button>
+              <button type="button" class="qy-btn">拒绝</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="qy-screen" data-screen="stats" hidden>
+      <header class="qy-top">
+        <div class="qy-top-inner">
+          <div class="qy-brand"><span class="qy-mark" aria-hidden="true">青</span><span class="qy-word">青叶</span></div>
+          <nav>
+            <button type="button" data-go="home">闲置</button>
+            <button type="button" data-go="browse">分类</button>
+            <button type="button" class="qy-btn qy-btn-fill" data-go="publish">发布</button>
+            <button type="button" class="is-on" data-go="mine">我的</button>
+          </nav>
+          <div class="qy-user">小王　信用 100</div>
+        </div>
+      </header>
+      <div class="qy-wrap qy-me">
+        <aside class="qy-me-side">
+          <div class="qy-avatar">王</div>
+          <p style="margin:0;font-weight:600">小王</p>
+          <nav class="qy-me-nav">
+            <button type="button" data-go="mine">我发布的</button>
+            <button type="button" data-go="trade">流转</button>
+            <button type="button" data-go="mine">收藏</button>
+            <button type="button" class="is-on">统计</button>
+          </nav>
+        </aside>
+        <div>
+          <div class="qy-metrics">
+            <div class="qy-metric"><p>已完成流转</p><strong>3</strong></div>
+            <div class="qy-metric"><p>减排估算</p><strong>2.8 kg</strong></div>
+          </div>
+          <div class="qy-panel">
+            <div class="qy-block-head">
+              <h2 style="margin:0">按分类</h2>
+              <button type="button" class="qy-btn">导出 CSV</button>
+            </div>
+            <table class="qy-table">
+              <thead><tr><th>分类</th><th>成交数量</th><th>减排估算</th></tr></thead>
+              <tbody>
+                <tr><td>书籍教材</td><td>2</td><td>1.0 kg</td></tr>
+                <tr><td>电子产品</td><td>1</td><td>2.0 kg</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="qy-screen" data-screen="admin" hidden>
+      <div class="qy-admin">
+        <aside class="qy-aside">
+          <p class="qy-aside-brand"><span class="qy-mark" aria-hidden="true">青</span><span class="qy-word">青叶</span><small>管理</small></p>
+          <button type="button" class="is-on" data-ad="users">用户管理</button>
+          <button type="button" data-ad="items">物品审核</button>
+          <button type="button" data-ad="cats">类别维护</button>
+          <button type="button" data-ad="stats">全平台统计</button>
+          <button type="button" class="qy-aside-out" data-go="login">退出</button>
+        </aside>
+        <div>
+          <header class="qy-admin-bar">管理员　admin</header>
+          <div class="qy-admin-body" data-ad-pane="users">
+            <h2>用户管理</h2>
+            <table class="qy-table">
+              <thead><tr><th>账号</th><th>昵称</th><th>角色</th><th>信用</th><th>状态</th><th></th></tr></thead>
+              <tbody>
+                <tr><td>xiaowang</td><td>小王</td><td>学生</td><td>100</td><td>正常</td><td><button type="button" class="qy-btn">禁用</button></td></tr>
+                <tr><td>xiaolin</td><td>小林</td><td>学生</td><td>98</td><td>正常</td><td><button type="button" class="qy-btn">禁用</button></td></tr>
+                <tr><td>admin</td><td>管理员</td><td>管理员</td><td>100</td><td>正常</td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="qy-admin-body" data-ad-pane="items" hidden>
+            <h2>物品审核</h2>
+            <table class="qy-table">
+              <thead><tr><th>名称</th><th>发布人</th><th>分类</th><th>状态</th><th></th></tr></thead>
+              <tbody>
+                <tr><td>高等数学（同济第七版）</td><td>小王</td><td>书籍教材</td><td>在架</td><td><button type="button" class="qy-btn">违规下架</button></td></tr>
+                <tr><td>二手自行车</td><td>小林</td><td>体育用品</td><td>流转中</td><td><button type="button" class="qy-btn">违规下架</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="qy-admin-body" data-ad-pane="cats" hidden>
+            <div class="qy-block-head">
+              <h2 style="margin:0">类别维护</h2>
+              <button type="button" class="qy-btn qy-btn-fill">新增</button>
+            </div>
+            <table class="qy-table">
+              <thead><tr><th>名称</th><th>减排系数</th><th>状态</th><th></th></tr></thead>
+              <tbody>
+                <tr><td>书籍教材</td><td>0.5</td><td>启用</td><td><button type="button" class="qy-btn">修改</button> <button type="button" class="qy-btn">停用</button></td></tr>
+                <tr><td>电子产品</td><td>2.0</td><td>启用</td><td><button type="button" class="qy-btn">修改</button> <button type="button" class="qy-btn">停用</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="qy-admin-body" data-ad-pane="stats" hidden>
+            <h2>全平台统计</h2>
+            <div class="qy-metrics">
+              <div class="qy-metric"><p>已完成流转</p><strong>18</strong></div>
+              <div class="qy-metric"><p>减排估算</p><strong>14.6 kg</strong></div>
+            </div>
+            <button type="button" class="qy-btn">导出 CSV</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+<script>
+(function () {
+  var root = document.getElementById("qingye-proto");
+  function showScreen(name) {
+    var overlay = root.querySelector(".qy-login");
+    var locked = name === "login";
+    overlay.hidden = !locked;
+    root.querySelectorAll(".qy-screen").forEach(function (el) {
+      var key = el.getAttribute("data-screen");
+      el.hidden = locked ? key !== "home" : key !== name;
+    });
+    root.querySelectorAll(".qy-page").forEach(function (el) {
+      el.classList.toggle("is-on", el.getAttribute("data-go") === name);
+    });
+  }
+  root.addEventListener("click", function (event) {
+    var go = event.target.closest("[data-go]");
+    if (go) { showScreen(go.getAttribute("data-go")); return; }
+    var pwBtn = event.target.closest("[data-toggle-pw]");
+    if (pwBtn) {
+      var input = document.getElementById(pwBtn.getAttribute("data-toggle-pw"));
+      if (input) {
+        var hide = input.type === "password";
+        input.type = hide ? "text" : "password";
+        pwBtn.textContent = hide ? "隐藏" : "显示";
+      }
+      return;
+    }
+    var auth = event.target.closest("[data-auth]");
+    if (auth) {
+      var mode = auth.getAttribute("data-auth");
+      root.querySelectorAll("[data-auth-pane]").forEach(function (el) {
+        el.hidden = el.getAttribute("data-auth-pane") !== mode;
+      });
+      return;
+    }
+    var ad = event.target.closest("[data-ad]");
+    if (ad) {
+      var key = ad.getAttribute("data-ad");
+      root.querySelectorAll(".qy-aside [data-ad]").forEach(function (el) { el.classList.toggle("is-on", el === ad); });
+      root.querySelectorAll("[data-ad-pane]").forEach(function (el) {
+        el.hidden = el.getAttribute("data-ad-pane") !== key;
+      });
+    }
+  });
+})();
+</script>
+</body>
+</html>

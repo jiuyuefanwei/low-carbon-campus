@@ -82,11 +82,38 @@ public class ReviewService {
     }
 
     /**
+     * 判断某用户是否已经评价过该流转，供界面决定显示「评价」还是「已评价」。
+     */
+    public boolean hasReviewed(long reviewerId, long tradeId) {
+        try {
+            for (Review review : reviewDAO.findByTradeId(tradeId)) {
+                if (review.getReviewerId().equals(reviewerId)) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (SQLException e) {
+            throw new BusinessException("查询评价失败", e);
+        }
+    }
+
+    /**
      * 查询某条流转下的全部评价。
      */
     public List<Review> getCommentByTransferId(long tradeId) {
         try {
             return reviewDAO.findByTradeId(tradeId);
+        } catch (SQLException e) {
+            throw new BusinessException("查询评价失败", e);
+        }
+    }
+
+    /**
+     * 查询某用户收到的评价，最近的排在前面，用于信用页展示口碑。
+     */
+    public List<Review> listReceivedReviews(long revieweeId) {
+        try {
+            return reviewDAO.findByRevieweeId(revieweeId);
         } catch (SQLException e) {
             throw new BusinessException("查询评价失败", e);
         }

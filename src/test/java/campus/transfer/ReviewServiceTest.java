@@ -102,6 +102,25 @@ class ReviewServiceTest extends ServiceTestBase {
     }
 
     @Test
+    void 收到的评价按最近优先返回() {
+        long sellerId = registerUser("seller-i");
+        long buyerId = registerUser("buyer-i");
+        long firstItem = publishItem(sellerId, "教材一", 1L, 10.0);
+        long secondItem = publishItem(sellerId, "教材二", 1L, 12.0);
+        long firstTrade = completeOneTrade(sellerId, buyerId, firstItem);
+        long secondTrade = completeOneTrade(sellerId, buyerId, secondItem);
+
+        reviewService.addComment(buyerId, firstTrade, 5, "第一次很顺利");
+        reviewService.addComment(buyerId, secondTrade, 4, "第二次也不错");
+
+        java.util.List<Review> received = reviewService.listReceivedReviews(sellerId);
+        assertEquals(2, received.size());
+        assertEquals("第二次也不错", received.get(0).getContent());
+        assertEquals("第一次很顺利", received.get(1).getContent());
+        assertEquals(0, reviewService.listReceivedReviews(buyerId).size());
+    }
+
+    @Test
     void 双方各评价一次() {
         long sellerId = registerUser("seller-h");
         long buyerId = registerUser("buyer-h");

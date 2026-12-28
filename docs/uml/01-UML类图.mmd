@@ -4,8 +4,6 @@ classDiagram
         +String username
         +String passwordHash
         +String displayName
-        +String phone
-        +String email
         +String role
         +Integer creditScore
         +String status
@@ -24,19 +22,15 @@ classDiagram
         +Long sellerId
         +Long categoryId
         +String name
-        +String description
         +Double expectedPrice
         +String tradeType
         +String status
-        +String tags
-        +String imagePath
     }
 
     class Favorite {
         +Long id
         +Long userId
         +Long itemId
-        +String createdAt
     }
 
     class Trade {
@@ -44,12 +38,8 @@ classDiagram
         +Long itemId
         +Long initiatorId
         +Long ownerId
-        +String tradeType
         +String status
-        +String message
-        +Double agreedPrice
         +Double carbonReduction
-        +String completedAt
     }
 
     class Review {
@@ -58,82 +48,118 @@ classDiagram
         +Long reviewerId
         +Long revieweeId
         +Integer rating
-        +String content
     }
 
     class UserDAO {
         <<interface>>
-        +insert(User user)
-        +findById(Long id)
-        +findByUsername(String username)
-        +update(User user)
-    }
-
-    class ItemDAO {
-        <<interface>>
-        +insert(Item item)
-        +findById(Long id)
-        +findByCondition()
-        +update(Item item)
-        +delete(Long id)
-    }
-
-    class TradeDAO {
-        <<interface>>
-        +insert(Trade trade)
-        +findById(Long id)
-        +update(Trade trade)
-    }
-
-    class ReviewDAO {
-        <<interface>>
-        +insert(Review review)
-        +findByTradeId(Long tradeId)
-    }
-
-    class UserService {
-        +register(User user)
-        +login(String username, String password)
-        +updateUser(User user)
+        +insert()
+        +findById()
+        +findByUsername()
+        +findAll()
+        +update()
     }
 
     class CategoryDAO {
         <<interface>>
+        +insert()
+        +findById()
         +findActive()
-        +insert(Category category)
-        +update(Category category)
+        +findAll()
+        +update()
+    }
+
+    class ItemDAO {
+        <<interface>>
+        +insert()
+        +findById()
+        +findByCondition()
+        +update()
     }
 
     class FavoriteDAO {
         <<interface>>
-        +insert(Favorite favorite)
-        +delete(Long userId, Long itemId)
-        +findByUserId(Long userId)
+        +insert()
+        +delete()
+        +findByUserId()
+    }
+
+    class TradeDAO {
+        <<interface>>
+        +insert()
+        +findById()
+        +findByItemId()
+        +update()
+    }
+
+    class ReviewDAO {
+        <<interface>>
+        +insert()
+        +findByTradeId()
+    }
+
+    class StatsDAO {
+        <<interface>>
+        +countCompleted()
+        +sumCarbonReduction()
+        +countCompletedByCategory()
+        +listCompletedForExport()
+    }
+
+    class UserService {
+        +register()
+        +login()
+        +listUsers()
+        +disableUser()
+        +enableUser()
+        +updateCreditScore()
+    }
+
+    class CategoryService {
+        +listActive()
+        +listAll()
+        +createCategory()
+        +updateCategory()
+        +deactivateCategory()
     }
 
     class ItemService {
-        +publishItem(Item item)
-        +updateItem(Item item)
-        +searchItems()
-        +takeDownItem(Long itemId)
-        +addFavorite(Long userId, Long itemId)
-        +removeFavorite(Long userId, Long itemId)
+        +publishItem()
+        +updateItem()
+        +withdrawItem()
+        +searchItem()
+        +collectItem()
+        +listAllItems()
     }
 
     class TradeService {
-        +createTrade(Trade trade)
-        +processTrade(Long tradeId)
-        +completeTrade(Long tradeId)
+        +createTransfer()
+        +respondTransfer()
+        +completeTransfer()
+        +cancelTransfer()
+        +listMyTransfer()
     }
 
     class ReviewService {
-        +submitReview(Review review)
-        +updateCreditScore(Long userId)
+        +addComment()
+        +getCommentByTransferId()
+    }
+
+    class StatsService {
+        +getTotalTransferCount()
+        +getUserStats()
+        +statsByCategory()
+        +calcCarbonSave()
+        +exportTransferToCSV()
     }
 
     class DatabaseManager {
         +getConnection()
-        +closeConnection()
+    }
+
+    class Session {
+        +login()
+        +currentUser()
+        +logout()
     }
 
     User "1" --> "0..*" Item : 发布
@@ -148,15 +174,20 @@ classDiagram
     User "1" --> "0..*" Review : 被评价者
 
     UserService --> UserDAO
+    CategoryService --> CategoryDAO
     ItemService --> ItemDAO
     ItemService --> FavoriteDAO
     ItemService --> CategoryDAO
     TradeService --> TradeDAO
+    TradeService --> ItemDAO
     ReviewService --> ReviewDAO
-
+    ReviewService --> UserDAO
+    StatsService --> StatsDAO
     UserDAO --> DatabaseManager
-    ItemDAO --> DatabaseManager
     CategoryDAO --> DatabaseManager
+    ItemDAO --> DatabaseManager
     FavoriteDAO --> DatabaseManager
     TradeDAO --> DatabaseManager
     ReviewDAO --> DatabaseManager
+    StatsDAO --> DatabaseManager
+    UserService --> Session

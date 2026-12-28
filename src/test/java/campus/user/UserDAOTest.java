@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -59,6 +60,16 @@ class UserDAOTest extends DaoTestBase {
 
         assertEquals(1, userDAO.updateCreditScore(user.getId(), 98));
         assertEquals(98, userDAO.findById(user.getId()).getCreditScore());
+    }
+
+    @Test
+    void findAllReturnsInsertedUsers() throws SQLException {
+        userDAO.insert(student("one"));
+        userDAO.insert(student("two"));
+        List<User> all = userDAO.findAll();
+        assertEquals(2, all.size());
+        assertEquals("one", all.get(0).getUsername());
+        assertEquals("two", all.get(1).getUsername());
     }
 
     @Test

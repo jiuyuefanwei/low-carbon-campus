@@ -66,6 +66,21 @@ public class SqliteReviewDAO implements ReviewDAO {
         }
     }
 
+    @Override
+    public List<Review> findByRevieweeId(Long revieweeId) throws SQLException {
+        String sql = "SELECT * FROM review WHERE reviewee_id = ? ORDER BY id DESC";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            Jdbc.bind(statement, revieweeId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                List<Review> reviews = new ArrayList<>();
+                while (resultSet.next()) {
+                    reviews.add(map(resultSet));
+                }
+                return reviews;
+            }
+        }
+    }
+
     private Review map(ResultSet resultSet) throws SQLException {
         Review review = new Review();
         review.setId(resultSet.getLong("id"));

@@ -85,7 +85,7 @@ public final class DatabaseManager {
     }
 
     private void runScript(Path script) throws Exception {
-        String sql = new String(Files.readAllBytes(script), StandardCharsets.UTF_8).replaceAll("(?m)^--.*$", "");
+        String sql = readScript(script).replaceAll("(?m)^--.*$", "");
         for (String part : sql.split(";")) {
             String statementText = part.trim();
             if (statementText.isEmpty()) {
@@ -94,6 +94,27 @@ public final class DatabaseManager {
             try (Statement statement = connection.createStatement()) {
                 statement.execute(statementText);
             }
+        }
+    }
+
+    /**
+     * 优先读取外部 sql/init.sql，方便开发时修改；打包后从 jar 内读取同名资源。
+     */
+    private String readScript(Path script) throws Exception {
+        if (Files.exists(script)) {
+            return new String(Files.readAllBytes(script), StandardCharsets.UTF_8);
+        }
+        try (java.io.InputStream input = DatabaseManager.class.getResourceAsStream("/sql/init.sql")) {
+            if (input == null) {
+                throw new AppException("找不到数据库初始化脚本：" + script);
+            }
+            java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            int length;
+            while ((length = input.read(buffer)) != -1) {
+                output.write(buffer, 0, length);
+            }
+            return new String(output.toByteArray(), StandardCharsets.UTF_8);
         }
     }
 }

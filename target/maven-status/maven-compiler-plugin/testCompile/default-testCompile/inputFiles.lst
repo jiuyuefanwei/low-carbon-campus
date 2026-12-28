@@ -9,8 +9,10 @@ D:\low_crabon_campus\src\test\java\campus\transfer\TradeServiceTest.java
 D:\low_crabon_campus\src\test\java\campus\EndToEndFlowTest.java
 D:\low_crabon_campus\src\test\java\campus\stats\CategoryFactorEstimatorTest.java
 D:\low_crabon_campus\src\test\java\campus\item\ItemFilterTest.java
+D:\low_crabon_campus\src\test\java\campus\transfer\ConversationServiceTest.java
 D:\low_crabon_campus\src\test\java\campus\item\FavoriteDAOTest.java
 D:\low_crabon_campus\src\test\java\campus\common\DatabaseManagerTest.java
+D:\low_crabon_campus\src\test\java\campus\item\CategoryServiceTest.java
 D:\low_crabon_campus\src\test\java\campus\item\ItemDAOTest.java
 D:\low_crabon_campus\src\test\java\campus\transfer\ReviewServiceTest.java
 D:\low_crabon_campus\src\test\java\campus\common\SessionAndLogTest.java

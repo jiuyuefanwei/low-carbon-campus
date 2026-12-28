@@ -67,6 +67,19 @@ public class SqliteCategoryDAO implements CategoryDAO {
     }
 
     @Override
+    public List<Category> findAll() throws SQLException {
+        String sql = "SELECT * FROM category ORDER BY id";
+        try (PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+            List<Category> categories = new ArrayList<Category>();
+            while (resultSet.next()) {
+                categories.add(map(resultSet));
+            }
+            return categories;
+        }
+    }
+
+    @Override
     public int update(Category category) throws SQLException {
         String sql = "UPDATE category SET name = ?, description = ?, carbon_factor = ?, is_active = ? WHERE id = ?";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {

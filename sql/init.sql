@@ -188,7 +188,56 @@ CREATE INDEX IF NOT EXISTS idx_review_reviewee
 ON review(reviewee_id);
 
 -- =====================================================
--- 8. 初始化物品类别
+-- 8. 会话表 conversation
+--    同一件物品的同一买家与卖家只有一条会话，用于约时间地点，
+--    不承载下单、付款或担保
+-- =====================================================
+CREATE TABLE IF NOT EXISTS conversation (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    item_id         INTEGER NOT NULL,
+    buyer_id        INTEGER NOT NULL,
+    seller_id       INTEGER NOT NULL,
+    created_at      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (item_id) REFERENCES item(id),
+    FOREIGN KEY (buyer_id) REFERENCES user(id),
+    FOREIGN KEY (seller_id) REFERENCES user(id),
+
+    -- 同一物品同一买家只保留一条会话
+    UNIQUE (item_id, buyer_id),
+
+    -- 买家不能是卖家本人
+    CHECK (buyer_id <> seller_id)
+);
+
+-- =====================================================
+-- 9. 会话消息表 conversation_message
+-- =====================================================
+CREATE TABLE IF NOT EXISTS conversation_message (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    conversation_id INTEGER NOT NULL,
+    sender_id       INTEGER NOT NULL,
+    content         TEXT NOT NULL,
+    created_at      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    read_at         TEXT,
+
+    FOREIGN KEY (conversation_id) REFERENCES conversation(id),
+    FOREIGN KEY (sender_id) REFERENCES user(id)
+);
+
+-- 会话查询
+CREATE INDEX IF NOT EXISTS idx_conversation_buyer
+ON conversation(buyer_id);
+
+CREATE INDEX IF NOT EXISTS idx_conversation_seller
+ON conversation(seller_id);
+
+CREATE INDEX IF NOT EXISTS idx_message_conversation
+ON conversation_message(conversation_id, id);
+
+-- =====================================================
+-- 10. 初始化物品类别
 -- =====================================================
 INSERT OR IGNORE INTO category (name, description, carbon_factor)
 VALUES

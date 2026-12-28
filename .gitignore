@@ -5,8 +5,15 @@ target/
 # Local SQLite database
 data/*.db
 
+# Maven
+target/
+
+# Local database
+data/*.db
+
 # Log file
 *.log
+logs/
 
 # BlueJ files
 *.ctxt

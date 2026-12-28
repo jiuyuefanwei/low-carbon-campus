@@ -7,6 +7,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 
 public class SqliteUserDAO implements UserDAO {
 
@@ -66,6 +68,19 @@ public class SqliteUserDAO implements UserDAO {
             try (ResultSet resultSet = statement.executeQuery()) {
                 return resultSet.next() ? map(resultSet) : null;
             }
+        }
+    }
+
+    @Override
+    public List<User> findAll() throws SQLException {
+        String sql = "SELECT * FROM user ORDER BY id";
+        try (PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+            List<User> users = new ArrayList<User>();
+            while (resultSet.next()) {
+                users.add(map(resultSet));
+            }
+            return users;
         }
     }
 

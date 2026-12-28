@@ -1,11 +1,13 @@
 package campus;
 
+import campus.item.CategoryService;
 import campus.item.Item;
 import campus.item.ItemService;
 import campus.stats.StatsService;
 import campus.transfer.ReviewService;
 import campus.transfer.Trade;
 import campus.transfer.TradeService;
+import campus.user.SqliteUserDAO;
 import campus.user.User;
 import campus.user.UserService;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +22,7 @@ public abstract class ServiceTestBase extends DaoTestBase {
 
     protected UserService userService;
     protected ItemService itemService;
+    protected CategoryService categoryService;
     protected TradeService tradeService;
     protected ReviewService reviewService;
     protected StatsService statsService;
@@ -28,6 +31,7 @@ public abstract class ServiceTestBase extends DaoTestBase {
     void buildServices() {
         userService = new UserService(connection);
         itemService = new ItemService(connection);
+        categoryService = new CategoryService(connection);
         tradeService = new TradeService(connection);
         reviewService = new ReviewService(connection);
         statsService = new StatsService(connection);
@@ -39,6 +43,14 @@ public abstract class ServiceTestBase extends DaoTestBase {
     protected long registerUser(String username) {
         User user = userService.register(username + "-" + UUID.randomUUID().toString().substring(0, 8),
                 "secret123", "secret123");
+        return user.getId();
+    }
+
+    protected long registerAdmin(String username) throws Exception {
+        User user = userService.register(username + "-" + UUID.randomUUID().toString().substring(0, 8),
+                "secret123", "secret123");
+        user.setRole(User.ROLE_ADMIN);
+        new SqliteUserDAO(connection).update(user);
         return user.getId();
     }
 

@@ -10,4 +10,6 @@ public interface ReviewDAO {
     Review findById(Long id) throws SQLException;
 
     List<Review> findByTradeId(Long tradeId) throws SQLException;
+
+    List<Review> findByRevieweeId(Long revieweeId) throws SQLException;
 }

@@ -1,0 +1,29 @@
+sequenceDiagram
+    actor Admin as 管理员
+    participant UI as 管理后台
+    participant UserService as UserService
+    participant Admins as Admins
+    participant UserDAO as UserDAO
+    participant DB as SQLite
+
+    Admin->>UI: 打开用户管理
+    UI->>UserService: listUsers(adminId)
+    UserService->>Admins: require(adminId)
+    Admins->>UserDAO: findById(adminId)
+    UserDAO->>DB: SELECT user
+    Admins-->>UserService: 角色为 ADMIN
+    UserService->>UserDAO: findAll()
+    UserDAO->>DB: SELECT 全部用户
+    UserDAO-->>UI: 用户列表
+
+    Admin->>UI: 禁用选中账号
+    UI->>UserService: disableUser(adminId, targetId)
+    UserService->>Admins: require(adminId)
+    alt 目标是当前管理员
+        UserService-->>UI: 不能禁用当前登录的管理员
+    else 目标是其他账号
+        UserService->>UserDAO: update(status=DISABLED)
+        UserDAO->>DB: UPDATE user
+        UserService-->>UI: 禁用成功
+        Note over UI: 被禁账号下次登录失败
+    end

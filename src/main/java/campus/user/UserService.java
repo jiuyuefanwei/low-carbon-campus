@@ -1,10 +1,12 @@
 package campus.user;
 
 import campus.common.BusinessException;
+import campus.common.OperationLogger;
 import campus.common.Passwords;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.List;
 
 /**
  * 用户业务。负责注册、登录、资料维护和信用分更新，
@@ -109,6 +111,38 @@ public class UserService {
     }
 
     /**
+     * 修改密码。需要验证当前密码，新密码至少 6 位且两次输入一致，
+     * 并且不能与当前密码相同。
+     */
+    public void changePassword(long userId, String oldPassword, String newPassword, String confirmPassword) {
+        if (newPassword == null || newPassword.isEmpty()) {
+            throw new BusinessException("新密码不能为空");
+        }
+        if (newPassword.length() < 6) {
+            throw new BusinessException("新密码至少 6 位");
+        }
+        if (!newPassword.equals(confirmPassword)) {
+            throw new BusinessException("两次输入的新密码不一致");
+        }
+        try {
+            User user = userDAO.findById(userId);
+            if (user == null) {
+                throw new BusinessException("用户不存在");
+            }
+            if (oldPassword == null || !Passwords.matches(oldPassword, user.getPasswordHash())) {
+                throw new BusinessException("当前密码不正确");
+            }
+            if (Passwords.matches(newPassword, user.getPasswordHash())) {
+                throw new BusinessException("新密码不能与当前密码相同");
+            }
+            user.setPasswordHash(Passwords.hash(newPassword));
+            userDAO.update(user);
+        } catch (SQLException e) {
+            throw new BusinessException("修改密码失败，请稍后重试", e);
+        }
+    }
+
+    /**
      * 更新信用分。结果限制在 0 到 100，超出边界时取边界值。
      */
     public void updateCreditScore(long userId, int creditScore) {
@@ -124,5 +158,56 @@ public class UserService {
 
     public static int clampCredit(int creditScore) {
         return Math.max(CREDIT_MIN, Math.min(CREDIT_MAX, creditScore));
+    }
+
+    /**
+     * 管理员查看全部用户。
+     */
+    public List<User> listUsers(long adminId) {
+        try {
+            Admins.require(userDAO, adminId);
+            return userDAO.findAll();
+        } catch (SQLException e) {
+            throw new BusinessException("查询用户失败", e);
+        }
+    }
+
+    /**
+     * 管理员禁用账号。禁用后不能登录。不能禁用自己。
+     */
+    public void disableUser(long adminId, long userId) {
+        try {
+            Admins.require(userDAO, adminId);
+            if (adminId == userId) {
+                throw new BusinessException("不能禁用当前登录的管理员");
+            }
+            User target = userDAO.findById(userId);
+            if (target == null) {
+                throw new BusinessException("用户不存在");
+            }
+            target.setStatus(User.STATUS_DISABLED);
+            userDAO.update(target);
+            OperationLogger.getInstance().admin("禁用用户", target.getUsername());
+        } catch (SQLException e) {
+            throw new BusinessException("禁用用户失败", e);
+        }
+    }
+
+    /**
+     * 管理员恢复账号，使其可以再次登录。
+     */
+    public void enableUser(long adminId, long userId) {
+        try {
+            Admins.require(userDAO, adminId);
+            User target = userDAO.findById(userId);
+            if (target == null) {
+                throw new BusinessException("用户不存在");
+            }
+            target.setStatus(User.STATUS_ACTIVE);
+            userDAO.update(target);
+            OperationLogger.getInstance().admin("恢复用户", target.getUsername());
+        } catch (SQLException e) {
+            throw new BusinessException("恢复用户失败", e);
+        }
     }
 }
