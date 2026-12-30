@@ -1,0 +1,12 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Campus App",
+            "request": "launch",
+            "mainClass": "campus.gui.CampusApp",
+            "projectName": "low-carbon-campus"
+        }
+    ]
+}

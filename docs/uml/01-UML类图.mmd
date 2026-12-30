@@ -61,6 +61,34 @@ classDiagram
         +String content
     }
 
+    class Conversation {
+        +Long id
+        +Long itemId
+        +Long buyerId
+        +Long sellerId
+        +String createdAt
+        +String updatedAt
+    }
+
+    class ConversationMessage {
+        +Long id
+        +Long conversationId
+        +Long senderId
+        +String content
+        +String createdAt
+        +String readAt
+    }
+
+    class ConversationSummary {
+        +Long conversationId
+        +Long itemId
+        +String itemName
+        +Long otherId
+        +String otherName
+        +String lastContent
+        +int unread
+    }
+
     class UserDAO {
         <<interface>>
         +insert(User user)
@@ -87,8 +115,31 @@ classDiagram
 
     class ReviewDAO {
         <<interface>>
+<<<<<<< Updated upstream
         +insert(Review review)
         +findByTradeId(Long tradeId)
+=======
+        +insert()
+        +findByTradeId()
+    }
+
+    class ConversationDAO {
+        <<interface>>
+        +findById()
+        +findByItemAndBuyer()
+        +listSummaries()
+        +findMessages()
+        +insertMessage()
+        +markRead()
+    }
+
+    class StatsDAO {
+        <<interface>>
+        +countCompleted()
+        +sumCarbonReduction()
+        +countCompletedByCategory()
+        +listCompletedForExport()
+>>>>>>> Stashed changes
     }
 
     class UserService {
@@ -127,8 +178,30 @@ classDiagram
     }
 
     class ReviewService {
+<<<<<<< Updated upstream
         +submitReview(Review review)
         +updateCreditScore(Long userId)
+=======
+        +addComment()
+        +getCommentByTransferId()
+    }
+
+    class ConversationService {
+        +open()
+        +listMine()
+        +messages()
+        +send()
+        +markRead()
+        +unreadTotal()
+    }
+
+    class StatsService {
+        +getTotalTransferCount()
+        +getUserStats()
+        +statsByCategory()
+        +calcCarbonSave()
+        +exportTransferToCSV()
+>>>>>>> Stashed changes
     }
 
     class DatabaseManager {
@@ -146,6 +219,11 @@ classDiagram
     Trade "1" --> "0..2" Review : 评价
     User "1" --> "0..*" Review : 评价者
     User "1" --> "0..*" Review : 被评价者
+    Item "1" --> "0..*" Conversation : 沟通会话
+    User "1" --> "0..*" Conversation : 买家
+    User "1" --> "0..*" Conversation : 发布者
+    Conversation "1" --> "0..*" ConversationMessage : 消息
+    User "1" --> "0..*" ConversationMessage : 发送者
 
     UserService --> UserDAO
     ItemService --> ItemDAO
@@ -153,10 +231,26 @@ classDiagram
     ItemService --> CategoryDAO
     TradeService --> TradeDAO
     ReviewService --> ReviewDAO
+<<<<<<< Updated upstream
 
+=======
+    ReviewService --> UserDAO
+    ConversationService --> ConversationDAO
+    ConversationService --> ItemDAO
+    ConversationDAO --> ConversationSummary
+    ConversationSummary ..> Conversation
+    StatsService --> StatsDAO
+>>>>>>> Stashed changes
     UserDAO --> DatabaseManager
     ItemDAO --> DatabaseManager
     CategoryDAO --> DatabaseManager
     FavoriteDAO --> DatabaseManager
     TradeDAO --> DatabaseManager
+<<<<<<< Updated upstream
     ReviewDAO --> DatabaseManager
+=======
+    ReviewDAO --> DatabaseManager
+    ConversationDAO --> DatabaseManager
+    StatsDAO --> DatabaseManager
+    UserService --> Session
+>>>>>>> Stashed changes
