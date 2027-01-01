@@ -17,10 +17,11 @@ public final class CampusApp {
             DatabaseManager.getInstance().open();
             DemoData.seed(DatabaseManager.getInstance().getConnection());
         } catch (AppException ex) {
+            final String message = databaseErrorMessage(ex);
             SwingUtilities.invokeLater(new Runnable() {
                 @Override
                 public void run() {
-                    Ui.showError(null, "无法打开数据库：" + ex.getMessage());
+                    Ui.showError(null, message);
                 }
             });
             return;
@@ -36,6 +37,18 @@ public final class CampusApp {
                 }
             }
         });
+    }
+
+    private static String databaseErrorMessage(AppException exception) {
+        Throwable cause = exception;
+        while (cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+        String detail = cause.getMessage();
+        if (cause == exception || detail == null || detail.trim().isEmpty()) {
+            return exception.getMessage();
+        }
+        return exception.getMessage() + "：" + detail;
     }
 
     private CampusApp() {

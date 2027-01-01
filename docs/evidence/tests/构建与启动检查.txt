@@ -1,0 +1,20 @@
+青叶 · 校园闲置流转——构建与启动检查
+检查日期：2026-12-30
+项目负责人：王馨瑶
+
+1. mvn clean test
+结果：BUILD SUCCESS
+测试：98 例通过，0 失败，0 错误，0 跳过。
+测试类：17 个。
+
+2. mvn -q package
+结果：成功。
+生成文件：target/low-carbon-campus-1.0.0-SNAPSHOT.jar
+文件大小：16,580,196 字节（交付时定版为 dist/青叶-1.0.0.jar）
+
+3. java -jar target/low-carbon-campus-1.0.0-SNAPSHOT.jar
+结果：进程正常启动并保持运行，未出现启动异常。
+检查方式：启动后观察 8 秒，随后手工结束进程。
+备注：日志中有 SLF4J 和 SQLite native-access 提示，不影响本次启动。
+
+对应 XML 报告已放在本目录，文件名以 TEST- 开头。

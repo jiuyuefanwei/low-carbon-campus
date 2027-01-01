@@ -4,6 +4,8 @@ classDiagram
         +String username
         +String passwordHash
         +String displayName
+        +String phone
+        +String email
         +String role
         +Integer creditScore
         +String status
@@ -22,15 +24,19 @@ classDiagram
         +Long sellerId
         +Long categoryId
         +String name
+        +String description
         +Double expectedPrice
         +String tradeType
         +String status
+        +String tags
+        +String imagePath
     }
 
     class Favorite {
         +Long id
         +Long userId
         +Long itemId
+        +String createdAt
     }
 
     class Trade {
@@ -38,8 +44,12 @@ classDiagram
         +Long itemId
         +Long initiatorId
         +Long ownerId
+        +String tradeType
         +String status
+        +String message
+        +Double agreedPrice
         +Double carbonReduction
+        +String completedAt
     }
 
     class Review {
@@ -48,53 +58,79 @@ classDiagram
         +Long reviewerId
         +Long revieweeId
         +Integer rating
+        +String content
+    }
+
+    class Conversation {
+        +Long id
+        +Long itemId
+        +Long buyerId
+        +Long sellerId
+        +String createdAt
+        +String updatedAt
+    }
+
+    class ConversationMessage {
+        +Long id
+        +Long conversationId
+        +Long senderId
+        +String content
+        +String createdAt
+        +String readAt
+    }
+
+    class ConversationSummary {
+        +Long conversationId
+        +Long itemId
+        +String itemName
+        +Long otherId
+        +String otherName
+        +String lastContent
+        +int unread
     }
 
     class UserDAO {
         <<interface>>
-        +insert()
-        +findById()
-        +findByUsername()
-        +findAll()
-        +update()
-    }
-
-    class CategoryDAO {
-        <<interface>>
-        +insert()
-        +findById()
-        +findActive()
-        +findAll()
-        +update()
+        +insert(User user)
+        +findById(Long id)
+        +findByUsername(String username)
+        +update(User user)
     }
 
     class ItemDAO {
         <<interface>>
-        +insert()
-        +findById()
+        +insert(Item item)
+        +findById(Long id)
         +findByCondition()
-        +update()
-    }
-
-    class FavoriteDAO {
-        <<interface>>
-        +insert()
-        +delete()
-        +findByUserId()
+        +update(Item item)
+        +delete(Long id)
     }
 
     class TradeDAO {
         <<interface>>
-        +insert()
-        +findById()
-        +findByItemId()
-        +update()
+        +insert(Trade trade)
+        +findById(Long id)
+        +update(Trade trade)
     }
 
     class ReviewDAO {
         <<interface>>
+<<<<<<< Updated upstream
+        +insert(Review review)
+        +findByTradeId(Long tradeId)
+=======
         +insert()
         +findByTradeId()
+    }
+
+    class ConversationDAO {
+        <<interface>>
+        +findById()
+        +findByItemAndBuyer()
+        +listSummaries()
+        +findMessages()
+        +insertMessage()
+        +markRead()
     }
 
     class StatsDAO {
@@ -103,45 +139,60 @@ classDiagram
         +sumCarbonReduction()
         +countCompletedByCategory()
         +listCompletedForExport()
+>>>>>>> Stashed changes
     }
 
     class UserService {
-        +register()
-        +login()
-        +listUsers()
-        +disableUser()
-        +enableUser()
-        +updateCreditScore()
+        +register(User user)
+        +login(String username, String password)
+        +updateUser(User user)
     }
 
-    class CategoryService {
-        +listActive()
-        +listAll()
-        +createCategory()
-        +updateCategory()
-        +deactivateCategory()
+    class CategoryDAO {
+        <<interface>>
+        +findActive()
+        +insert(Category category)
+        +update(Category category)
+    }
+
+    class FavoriteDAO {
+        <<interface>>
+        +insert(Favorite favorite)
+        +delete(Long userId, Long itemId)
+        +findByUserId(Long userId)
     }
 
     class ItemService {
-        +publishItem()
-        +updateItem()
-        +withdrawItem()
-        +searchItem()
-        +collectItem()
-        +listAllItems()
+        +publishItem(Item item)
+        +updateItem(Item item)
+        +searchItems()
+        +takeDownItem(Long itemId)
+        +addFavorite(Long userId, Long itemId)
+        +removeFavorite(Long userId, Long itemId)
     }
 
     class TradeService {
-        +createTransfer()
-        +respondTransfer()
-        +completeTransfer()
-        +cancelTransfer()
-        +listMyTransfer()
+        +createTrade(Trade trade)
+        +processTrade(Long tradeId)
+        +completeTrade(Long tradeId)
     }
 
     class ReviewService {
+<<<<<<< Updated upstream
+        +submitReview(Review review)
+        +updateCreditScore(Long userId)
+=======
         +addComment()
         +getCommentByTransferId()
+    }
+
+    class ConversationService {
+        +open()
+        +listMine()
+        +messages()
+        +send()
+        +markRead()
+        +unreadTotal()
     }
 
     class StatsService {
@@ -150,16 +201,12 @@ classDiagram
         +statsByCategory()
         +calcCarbonSave()
         +exportTransferToCSV()
+>>>>>>> Stashed changes
     }
 
     class DatabaseManager {
         +getConnection()
-    }
-
-    class Session {
-        +login()
-        +currentUser()
-        +logout()
+        +closeConnection()
     }
 
     User "1" --> "0..*" Item : 发布
@@ -172,22 +219,38 @@ classDiagram
     Trade "1" --> "0..2" Review : 评价
     User "1" --> "0..*" Review : 评价者
     User "1" --> "0..*" Review : 被评价者
+    Item "1" --> "0..*" Conversation : 沟通会话
+    User "1" --> "0..*" Conversation : 买家
+    User "1" --> "0..*" Conversation : 发布者
+    Conversation "1" --> "0..*" ConversationMessage : 消息
+    User "1" --> "0..*" ConversationMessage : 发送者
 
     UserService --> UserDAO
-    CategoryService --> CategoryDAO
     ItemService --> ItemDAO
     ItemService --> FavoriteDAO
     ItemService --> CategoryDAO
     TradeService --> TradeDAO
-    TradeService --> ItemDAO
     ReviewService --> ReviewDAO
+<<<<<<< Updated upstream
+
+=======
     ReviewService --> UserDAO
+    ConversationService --> ConversationDAO
+    ConversationService --> ItemDAO
+    ConversationDAO --> ConversationSummary
+    ConversationSummary ..> Conversation
     StatsService --> StatsDAO
+>>>>>>> Stashed changes
     UserDAO --> DatabaseManager
-    CategoryDAO --> DatabaseManager
     ItemDAO --> DatabaseManager
+    CategoryDAO --> DatabaseManager
     FavoriteDAO --> DatabaseManager
     TradeDAO --> DatabaseManager
+<<<<<<< Updated upstream
     ReviewDAO --> DatabaseManager
+=======
+    ReviewDAO --> DatabaseManager
+    ConversationDAO --> DatabaseManager
     StatsDAO --> DatabaseManager
     UserService --> Session
+>>>>>>> Stashed changes
